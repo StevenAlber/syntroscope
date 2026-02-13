@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SyntroScope — The Civilization Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07090A;
+  --surface: #0D1114;
+  --surface-2: #131920;
+  --border: rgba(255,255,255,0.06);
+  --border-hover: rgba(255,255,255,0.12);
+  --text: #E8ECF0;
+  --text-dim: rgba(232,236,240,0.55);
+  --text-muted: rgba(232,236,240,0.3);
+  --accent: #00D4AA;
+  --accent-dim: rgba(0,212,170,0.15);
+  --accent-glow: rgba(0,212,170,0.4);
+  --warm: #F5C882;
+  --warm-dim: rgba(245,200,130,0.12);
+  --red: #FF6B6B;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --sans: 'DM Sans', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.grain{position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:0.025;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:20px 40px;display:flex;justify-content:space-between;align-items:center;transition:all 0.5s var(--ease)}
+.nav.scrolled{background:rgba(7,9,10,0.88);backdrop-filter:blur(20px) saturate(1.2);border-bottom:1px solid var(--border);padding:14px 40px}
+.nav-brand{font-family:var(--sans);font-weight:700;font-size:17px;letter-spacing:-0.01em;display:flex;align-items:center;gap:10px}
+.nav-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent-glow);animation:dotPulse 3s infinite}
+@keyframes dotPulse{0%,100%{box-shadow:0 0 12px var(--accent-glow)}50%{box-shadow:0 0 20px var(--accent-glow),0 0 40px rgba(0,212,170,0.15)}}
+.nav-links{display:flex;gap:36px;align-items:center}
+.nav-links a{font-size:13px;font-weight:500;color:var(--text-dim);letter-spacing:0.02em;transition:color 0.3s}
+.nav-links a:hover{color:var(--text)}
+.nav-cta-btn{font-size:13px;font-weight:600;padding:10px 22px;background:var(--accent);color:var(--bg);border-radius:6px;transition:all 0.3s var(--ease)}
+.nav-cta-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px var(--accent-dim)}
+.burger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px;z-index:101}
+.burger span{display:block;width:22px;height:2px;background:var(--text);transition:all 0.3s var(--ease);border-radius:1px}
+.burger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.burger.open span:nth-child(2){opacity:0}
+.burger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+.mobile-menu{display:none;position:fixed;inset:0;z-index:99;background:rgba(7,9,10,0.96);backdrop-filter:blur(24px);flex-direction:column;align-items:center;justify-content:center;gap:32px}
+.mobile-menu.open{display:flex}
+.mobile-menu a{font-family:var(--serif);font-size:28px;color:var(--text-dim);transition:color 0.3s}
+.mobile-menu a:hover{color:var(--text)}
+.hero{position:relative;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:120px 40px 80px;overflow:hidden}
+.hero-glow{position:absolute;top:-20%;left:50%;transform:translateX(-50%);width:900px;height:900px;background:radial-gradient(circle,rgba(0,212,170,0.07) 0%,rgba(0,212,170,0.02) 40%,transparent 70%);pointer-events:none}
+.hero-glow-warm{position:absolute;top:10%;right:10%;width:500px;height:500px;background:radial-gradient(circle,rgba(245,200,130,0.04) 0%,transparent 60%);pointer-events:none}
+.hero-grid{position:absolute;inset:0;opacity:0.03;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,0.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.1) 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(ellipse 60% 50% at 50% 40%,black,transparent)}
+.hero-content{position:relative;z-index:2;max-width:1000px;text-align:center}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:0.08em;text-transform:uppercase;padding:6px 16px;border:1px solid rgba(0,212,170,0.2);border-radius:100px;margin-bottom:40px;opacity:0;animation:fadeUp 1s 0.2s var(--ease) forwards}
+.hero-tag::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.hero-h1{font-family:var(--serif);font-weight:400;font-size:clamp(52px,8vw,100px);line-height:1.02;letter-spacing:-0.03em;margin-bottom:12px;opacity:0;animation:fadeUp 1s 0.35s var(--ease) forwards}
+.hero-h1 em{font-style:italic;background:linear-gradient(135deg,var(--accent),var(--warm));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-h1-sub{font-family:var(--serif);font-style:italic;font-size:clamp(24px,3.5vw,44px);line-height:1.15;letter-spacing:-0.02em;color:var(--text-dim);margin-bottom:28px;opacity:0;animation:fadeUp 1s 0.5s var(--ease) forwards}
+.hero-product{font-size:17px;line-height:1.65;color:var(--text-dim);max-width:640px;margin:0 auto 40px;opacity:0;animation:fadeUp 1s 0.62s var(--ease) forwards}
+.hero-product strong{color:var(--text);font-weight:600}
+.hero-segments{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;opacity:0;animation:fadeUp 1s 0.75s var(--ease) forwards;margin-bottom:16px}
+.seg-btn{display:inline-flex;align-items:center;gap:6px;padding:14px 24px;border-radius:10px;font-size:14px;font-weight:600;border:1px solid var(--border-hover);background:rgba(255,255,255,0.02);color:var(--text);cursor:pointer;transition:all 0.4s var(--ease);font-family:var(--sans)}
+.seg-btn:hover{background:var(--accent-dim);border-color:rgba(0,212,170,0.3);transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,212,170,0.12)}
+.seg-btn .seg-icon{font-size:18px;line-height:1}
+.seg-btn .seg-label{font-weight:500;color:var(--text-dim);font-size:13px}
+.hero-or{font-size:13px;color:var(--text-muted);opacity:0;animation:fadeUp 1s 0.85s var(--ease) forwards;margin-bottom:16px}
+.hero-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;opacity:0;animation:fadeUp 1s 0.9s var(--ease) forwards}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:16px 32px;border-radius:8px;font-size:15px;font-weight:600;border:none;cursor:pointer;transition:all 0.4s var(--ease);font-family:var(--sans)}
+.btn-accent{background:var(--accent);color:var(--bg);box-shadow:0 4px 20px var(--accent-dim)}
+.btn-accent:hover{transform:translateY(-3px);box-shadow:0 12px 40px var(--accent-dim)}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border-hover)}
+.btn-ghost:hover{background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.2);transform:translateY(-2px)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.proof{padding:0 40px 80px;opacity:0;animation:fadeUp 1s 1s var(--ease) forwards}
+.proof-inner{max-width:900px;margin:0 auto;display:flex;justify-content:center;gap:48px;padding:20px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.proof-stat{text-align:center}
+.proof-num{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--accent);letter-spacing:0.05em}
+.proof-label{font-size:12px;color:var(--text-muted);margin-top:2px}
+.section{padding:140px 40px;position:relative}
+.section-inner{max-width:1200px;margin:0 auto}
+.section-tag{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--accent);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:20px}
+.section-h2{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,60px);line-height:1.08;letter-spacing:-0.025em;margin-bottom:20px}
+.section-h2 em{font-style:italic;color:var(--warm)}
+.section-desc{font-size:17px;line-height:1.7;color:var(--text-dim);max-width:560px}
+.problem-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;margin-top:60px}
+.problem-cards{display:flex;flex-direction:column;gap:16px}
+.p-card{padding:28px 32px;background:var(--surface);border:1px solid var(--border);border-radius:14px;display:flex;align-items:flex-start;gap:20px;transition:all 0.5s var(--ease)}
+.p-card:hover{border-color:var(--border-hover);transform:translateX(6px);box-shadow:-8px 0 32px rgba(0,212,170,0.06)}
+.p-card-num{font-family:var(--mono);font-size:32px;font-weight:300;color:var(--accent);line-height:1;min-width:50px}
+.p-card-text{font-size:15px;line-height:1.6;color:var(--text-dim)}
+.p-card-text strong{color:var(--text);font-weight:600}
+.p-card-src{font-family:var(--mono);font-size:11px;color:var(--text-muted);margin-top:6px}
+.sai{text-align:center;background:var(--surface)}
+.sai-box{max-width:800px;margin:60px auto 0;padding:56px 48px;border:1px solid var(--border);border-radius:20px;position:relative;background:linear-gradient(180deg,rgba(0,212,170,0.03) 0%,transparent 60%)}
+.sai-box::before{content:'';position:absolute;top:-1px;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.sai-formula{font-family:var(--serif);font-size:clamp(36px,5vw,56px);font-weight:400;letter-spacing:0.08em;margin-bottom:16px}
+.sai-formula .e{color:var(--accent)}
+.sai-formula .phi{color:var(--warm)}
+.sai-formula .delta{color:var(--red)}
+.sai-analogy{font-size:15px;line-height:1.6;color:var(--text-dim);max-width:600px;margin:0 auto 40px;font-style:italic}
+.sai-analogy strong{color:var(--text);font-weight:600;font-style:normal}
+.sai-vars{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.sai-var{padding:20px;text-align:center;background:rgba(0,0,0,0.3);border-radius:12px;border:1px solid var(--border);transition:all 0.4s var(--ease)}
+.sai-var:hover{border-color:var(--border-hover);transform:translateY(-4px)}
+.sai-var-sym{font-family:var(--serif);font-size:28px;margin-bottom:8px}
+.sai-var-desc{font-size:13px;line-height:1.5;color:var(--text-muted)}
+.loop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:60px}
+.loop-card{padding:36px 28px;background:var(--surface);border:1px solid var(--border);border-radius:16px;text-align:center;transition:all 0.5s var(--ease)}
+.loop-card:hover{border-color:var(--border-hover);transform:translateY(-6px)}
+.loop-num{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--text-muted);letter-spacing:0.15em;margin-bottom:16px}
+.loop-icon{font-size:36px;margin-bottom:16px}
+.loop-title{font-family:var(--serif);font-size:22px;margin-bottom:6px}
+.loop-sub{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:0.05em;margin-bottom:12px}
+.loop-desc{font-size:14px;line-height:1.6;color:var(--text-dim)}
+.tiers-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:60px}
+.tier{padding:40px 32px;background:var(--surface);border:1px solid var(--border);border-radius:16px;transition:all 0.5s var(--ease);position:relative;overflow:hidden;text-align:left}
+.tier::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;transform:scaleX(0);transform-origin:left;transition:transform 0.5s var(--ease)}
+.tier:hover::before{transform:scaleX(1)}
+.tier:hover{border-color:var(--border-hover);transform:translateY(-6px);box-shadow:0 20px 60px rgba(0,0,0,0.3)}
+.tier:nth-child(1)::before{background:var(--accent)}
+.tier:nth-child(2)::before{background:var(--warm)}
+.tier:nth-child(3)::before{background:linear-gradient(90deg,var(--accent),var(--warm))}
+.tier-head{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.tier-icon{font-size:28px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:var(--accent-dim);border-radius:14px;flex-shrink:0}
+.tier:nth-child(2) .tier-icon{background:var(--warm-dim)}
+.tier:nth-child(3) .tier-icon{background:linear-gradient(135deg,var(--accent-dim),var(--warm-dim))}
+.tier-head-text{display:flex;flex-direction:column}
+.tier-name{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--accent);letter-spacing:0.1em;text-transform:uppercase}
+.tier:nth-child(2) .tier-name{color:var(--warm)}
+.tier:nth-child(3) .tier-name{color:var(--text)}
+.tier-title{font-family:var(--serif);font-size:24px;line-height:1.15}
+.tier-price{font-family:var(--mono);font-size:13px;color:var(--text-muted);margin-bottom:14px}
+.tier-desc{font-size:14px;line-height:1.6;color:var(--text-dim);margin-bottom:16px}
+.tier-features{list-style:none;display:flex;flex-direction:column;gap:8px}
+.tier-features li{font-size:13px;line-height:1.5;color:var(--text-dim);padding-left:18px;position:relative}
+.tier-features li::before{content:'\2192';position:absolute;left:0;color:var(--accent);font-size:12px}
+.tier:nth-child(2) .tier-features li::before{color:var(--warm)}
+.tier:nth-child(3) .tier-features li::before{color:var(--text)}
+.network{background:var(--surface)}
+.network-content{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;margin-top:60px}
+.network-visual{aspect-ratio:1;border-radius:20px;border:1px solid var(--border);background:var(--bg);position:relative;overflow:hidden}
+.network-visual canvas{width:100%;height:100%}
+.n-points{display:flex;flex-direction:column;gap:24px}
+.n-point{display:flex;gap:16px;align-items:flex-start}
+.n-bullet{width:32px;height:32px;min-width:32px;border-radius:8px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;color:var(--accent);margin-top:2px}
+.n-text{font-size:15px;line-height:1.6;color:var(--text-dim)}
+.n-text strong{color:var(--text);font-weight:600}
+.n-privacy{margin-top:24px;padding:16px 20px;background:rgba(0,212,170,0.04);border:1px solid rgba(0,212,170,0.1);border-radius:10px;display:flex;align-items:flex-start;gap:12px}
+.n-privacy-icon{font-size:18px;margin-top:1px}
+.n-privacy-text{font-size:13px;line-height:1.55;color:var(--text-dim)}
+.cta{text-align:center;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(0,212,170,0.06),transparent)}
+.cta-h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,6vw,72px);line-height:1.05;letter-spacing:-0.025em;margin-bottom:24px}
+.cta-h2 em{font-style:italic;background:linear-gradient(135deg,var(--accent),var(--warm));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.cta-desc{font-size:18px;line-height:1.6;color:var(--text-dim);max-width:500px;margin:0 auto 40px}
+.cta-form{display:flex;gap:10px;max-width:440px;margin:0 auto 20px}
+.cta-input{flex:1;padding:16px 20px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:15px;font-family:var(--sans);transition:border-color 0.3s}
+.cta-input::placeholder{color:var(--text-muted)}
+.cta-input:focus{outline:none;border-color:var(--accent)}
+.cta-note{font-size:12px;color:var(--text-muted)}
+.footer{padding:60px 40px 32px;border-top:1px solid var(--border)}
+.footer-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:60px;margin-bottom:48px}
+.footer-brand-text{font-size:14px;line-height:1.7;color:var(--text-muted);margin-top:12px;max-width:280px}
+.footer-col-title{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--text-muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px}
+.footer-links-list{display:flex;flex-direction:column;gap:10px}
+.footer-links-list a{font-size:14px;color:var(--text-dim);transition:color 0.3s;display:flex;align-items:center;gap:6px}
+.footer-links-list a:hover{color:var(--text)}
+.ftag{font-family:var(--mono);font-size:10px;color:var(--text-muted);background:rgba(255,255,255,0.04);padding:1px 6px;border-radius:3px}
+.footer-bottom{padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--text-muted)}
+.footer-bottom a{color:var(--text-dim);transition:color 0.3s}
+.footer-bottom a:hover{color:var(--text)}
+.footer-bottom-links{display:flex;gap:20px}
+.reveal{opacity:0;transform:translateY(32px);transition:opacity 0.8s var(--ease),transform 0.8s var(--ease)}
+.reveal.vis{opacity:1;transform:none}
+.reveal-d1{transition-delay:0.1s}
+.reveal-d2{transition-delay:0.2s}
+.reveal-d3{transition-delay:0.3s}
+@media(max-width:1024px){
+  .problem-grid,.network-content,.footer-inner{grid-template-columns:1fr;gap:48px}
+  .tiers-grid,.loop-grid,.sai-vars{grid-template-columns:1fr}
+}
+@media(max-width:768px){
+  .nav{padding:16px 20px}
+  .nav-links{display:none}
+  .burger{display:flex}
+  .section,.hero{padding-left:20px;padding-right:20px}
+  .hero{padding-top:100px}
+  .proof-inner{flex-wrap:wrap;gap:24px}
+  .cta-form{flex-direction:column}
+  .footer-inner{grid-template-columns:1fr 1fr}
+  .hero-segments{flex-direction:column;align-items:center}
+  .seg-btn{width:100%;max-width:320px;justify-content:center}
+}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<nav class="nav" id="nav">
+  <a href="#" class="nav-brand"><span class="nav-dot"></span> SyntroScope</a>
+  <div class="nav-links">
+    <a href="#problem">Problem</a>
+    <a href="#sai">SAI</a>
+    <a href="#platform">Platform</a>
+    <a href="#tiers">Access</a>
+    <a href="#cta" class="nav-cta-btn">Early Access</a>
+  </div>
+  <div class="burger" id="burger" onclick="this.classList.toggle('open');document.getElementById('mobileMenu').classList.toggle('open')">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#problem" onclick="closeMobile()">Problem</a>
+  <a href="#sai" onclick="closeMobile()">SAI Metric</a>
+  <a href="#platform" onclick="closeMobile()">Platform</a>
+  <a href="#tiers" onclick="closeMobile()">Access Tiers</a>
+  <a href="#cta" onclick="closeMobile()" style="color:var(--accent)">Early Access</a>
+</div>
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow-warm"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Consciousness-Aware Civilizational Modeling</div>
+    <h1 class="hero-h1">The Civilization<br>Engine. <em>Yours.</em></h1>
+    <p class="hero-h1-sub">From your daily choices to national strategy scenarios.</p>
+    <p class="hero-product">A forecasting engine that shows how <strong>AI delegation today</strong> shapes the world your children inherit &mdash; in 20, 35, 50, and 80 years. The same intelligence that guides sovereign entities, now available to everyone.</p>
+    <div class="hero-segments">
+      <a href="#tiers" class="seg-btn"><span class="seg-icon">&#128100;</span><span>I&rsquo;m a parent</span><span class="seg-label">&rarr; Personal Forecast</span></a>
+      <a href="#tiers" class="seg-btn"><span class="seg-icon">&#127970;</span><span>I run an organization</span><span class="seg-label">&rarr; Resilience Engine</span></a>
+      <a href="#tiers" class="seg-btn"><span class="seg-icon">&#127963;</span><span>I work in policy</span><span class="seg-label">&rarr; Sovereign Strategy</span></a>
+    </div>
+    <p class="hero-or">or</p>
+    <div class="hero-actions">
+      <button class="btn btn-accent" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Get Early Access &rarr;</button>
+      <a href="#problem" class="btn btn-ghost">How it works</a>
+    </div>
+  </div>
+</section>
+<div class="proof">
+  <div class="proof-inner">
+    <div class="proof-stat"><div class="proof-num">SAI = E &times; &Phi; &times; (1&minus;&delta;)</div><div class="proof-label">Core metric</div></div>
+    <div class="proof-stat"><div class="proof-num">3,025 researchers</div><div class="proof-label">Institutional network</div></div>
+    <div class="proof-stat"><div class="proof-num">59 regions</div><div class="proof-label">Bioeconomic data layer</div></div>
+    <div class="proof-stat"><div class="proof-num">100-year</div><div class="proof-label">Projection horizon</div></div>
+  </div>
+</div>
+<section class="section" id="problem">
+  <div class="section-inner">
+    <div class="section-tag reveal">The Cartesian Blind Spot</div>
+    <div class="problem-grid">
+      <div>
+        <h2 class="section-h2 reveal">We model everything about civilization <em>except the minds running it.</em></h2>
+        <p class="section-desc reveal reveal-d1">Climate models forecast exajoules. Agent simulations forecast behavior. No framework models how the cognitive state of 8 billion humans interacts with energy, governance, and bioeconomy to produce civilizational outcomes.</p>
+      </div>
+      <div class="problem-cards">
+        <div class="p-card reveal">
+          <div class="p-card-num">87%</div>
+          <div class="p-card-text"><strong>Deep reasoning delegated to AI</strong> &mdash; projected share of analysis, synthesis, and long-horizon planning outsourced by knowledge workers this decade. The cognitive architecture of the species is changing faster than institutions can adapt.<div class="p-card-src">See Whitepaper v1.1 &sect;1</div></div>
+        </div>
+        <div class="p-card reveal reveal-d1">
+          <div class="p-card-num">0</div>
+          <div class="p-card-text"><strong>Models tracking consciousness</strong> as a civilizational variable. We build exquisite simulations of the material substrate while ignoring who operates it.</div>
+        </div>
+        <div class="p-card reveal reveal-d2">
+          <div class="p-card-num">I</div>
+          <div class="p-card-text"><strong>Delegation Crisis &mdash; we are here.</strong> The transition from Type I to Type II is not automatic. It requires measurement, navigation, and conscious intervention.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section sai" id="sai">
+  <div class="section-inner" style="text-align:center">
+    <div class="section-tag reveal">The Missing Metric</div>
+    <h2 class="section-h2 reveal">Syntropic Agency Index</h2>
+    <p class="section-desc reveal reveal-d1" style="margin:0 auto">Kardashev measures fire. SAI measures who directs it and the depth of its meaning.</p>
+    <div class="sai-box reveal reveal-d2">
+      <div class="sai-formula">SAI = <span class="e">E</span> &times; <span class="phi">&Phi;</span> &times; (1 &minus; <span class="delta">&delta;</span>)</div>
+      <p class="sai-analogy">Think of SAI as a civilization&rsquo;s <strong>&ldquo;cognitive credit rating&rdquo;</strong>: high energy and meaning with low delegation score high. Fragile high-energy civilizations with extreme delegation collapse toward zero.</p>
+      <div class="sai-vars">
+        <div class="sai-var"><div class="sai-var-sym" style="color:var(--accent)">E</div><div class="sai-var-desc">Energy capacity &mdash; thermodynamic baseline in exajoules</div></div>
+        <div class="sai-var"><div class="sai-var-sym" style="color:var(--warm)">&Phi;</div><div class="sai-var-desc">Integration density &mdash; civilizational meaning coherence</div></div>
+        <div class="sai-var"><div class="sai-var-sym" style="color:var(--red)">&delta;</div><div class="sai-var-desc">Delegation ratio &mdash; reasoning outsourced to non-conscious systems</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section" id="platform">
+  <div class="section-inner" style="text-align:center">
+    <div class="section-tag reveal">Closed-Loop Architecture</div>
+    <h2 class="section-h2 reveal">Sense. Compute. <em>Act.</em></h2>
+    <p class="section-desc reveal reveal-d1" style="margin:0 auto">Three platforms, one cybernetic loop &mdash; from individual cognition to planetary foresight.</p>
+    <div class="loop-grid">
+      <div class="loop-card reveal"><div class="loop-num">01 &mdash; SENSE</div><div class="loop-icon">&#9673;</div><div class="loop-title">ThinQual</div><div class="loop-sub">Cognitive Fitness Sensor</div><div class="loop-desc">Measures real-time cognitive delegation to AI. Produces the empirical &delta; that SyntroScope needs at population scale.</div></div>
+      <div class="loop-card reveal reveal-d1"><div class="loop-num">02 &mdash; COMPUTE</div><div class="loop-icon">&#9672;</div><div class="loop-title">SyntroScope</div><div class="loop-sub">Civilizational Oracle</div><div class="loop-desc">Aggregates thermodynamic data, IAM baselines, and cognitive archetypes into consciousness-aware scenario trees.</div></div>
+      <div class="loop-card reveal reveal-d2"><div class="loop-num">03 &mdash; ACT</div><div class="loop-icon">&#9670;</div><div class="loop-title">16807</div><div class="loop-sub">Sovereign Companion</div><div class="loop-desc">An AI companion that adapts when delegation rises, nudging users toward cognitive sovereignty. Closes the loop.</div></div>
+    </div>
+  </div>
+</section>
+<section class="section" id="tiers" style="background:var(--surface)">
+  <div class="section-inner" style="text-align:center">
+    <div class="section-tag reveal">Democratized Foresight</div>
+    <h2 class="section-h2 reveal">One engine.<br><em>Every scale.</em></h2>
+    <p class="section-desc reveal reveal-d1" style="margin:0 auto">The same architecture that serves sovereign institutions is available to every individual. Your decisions feed national intelligence. National intelligence refines your forecast.</p>
+    <div class="tiers-grid">
+      <div class="tier reveal">
+        <div class="tier-head"><div class="tier-icon">&#128100;</div><div class="tier-head-text"><div class="tier-name">Consumer</div><div class="tier-title">Personal Forecast</div></div></div>
+        <div class="tier-price">Free / $9.99 per month Pro</div>
+        <div class="tier-desc">Input a birth year. See the consciousness-state distributions your child is likely to inhabit &mdash; not GDP projections, but agency and meaning.</div>
+        <ul class="tier-features">
+          <li>Visual timeline at 20, 35, 50, and 80 years</li>
+          <li>Risk bands: &ldquo;High-energy / low-agency&rdquo; vs &ldquo;Symbiotic autopoiesis&rdquo;</li>
+          <li>Key interventions you can make today</li>
+          <li>16807 companion integration (Pro)</li>
+        </ul>
+      </div>
+      <div class="tier reveal reveal-d1">
+        <div class="tier-head"><div class="tier-icon">&#127970;</div><div class="tier-head-text"><div class="tier-name">Professional</div><div class="tier-title">Resilience Engine</div></div></div>
+        <div class="tier-price">$500 &ndash; $5,000 per month</div>
+        <div class="tier-desc">Map how your workforce&rsquo;s cognitive delegation affects long-term institutional capacity and strategic resilience.</div>
+        <ul class="tier-features">
+          <li>Quarterly delegation-risk report for your workforce</li>
+          <li>Scenario planner for AI tooling decisions</li>
+          <li>Institutional cognitive-sovereignty benchmarks</li>
+          <li>API access for internal dashboards</li>
+        </ul>
+      </div>
+      <div class="tier reveal reveal-d2">
+        <div class="tier-head"><div class="tier-icon">&#127963;</div><div class="tier-head-text"><div class="tier-name">Sovereign</div><div class="tier-title">National Strategy</div></div></div>
+        <div class="tier-price">$1M+ enterprise</div>
+        <div class="tier-desc">Model Cognitive Sovereign Risk before committing trillions to AI-driven bioeconomy infrastructure.</div>
+        <ul class="tier-features">
+          <li>Full SAI modeling across demographic cohorts</li>
+          <li>Bioeconomic integration via BCCS data layer</li>
+          <li>100-year scenario branching with Monte Carlo</li>
+          <li>Dedicated advisory &amp; custom deployment</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section network" id="network">
+  <div class="section-inner">
+    <div class="section-tag reveal">Network Intelligence</div>
+    <div class="network-content">
+      <div>
+        <h2 class="section-h2 reveal">Millions of decisions.<br><em>One civilizational intelligence.</em></h2>
+        <div class="n-points">
+          <div class="n-point reveal reveal-d1"><div class="n-bullet">01</div><div class="n-text"><strong>You use it &mdash; everyone benefits.</strong> Each individual decision enriches the civilizational model. Like GPS traffic data: your route informs all routes.</div></div>
+          <div class="n-point reveal reveal-d2"><div class="n-bullet">02</div><div class="n-text"><strong>Proprietary data moat.</strong> ThinQual&rsquo;s &delta; measurement is empirical ground truth &mdash; not theory, not survey. No competitor can replicate millions of real cognitive profiles.</div></div>
+          <div class="n-point reveal reveal-d3"><div class="n-bullet">03</div><div class="n-text"><strong>Two-sided market.</strong> Institutions pay for aggregate insight. Individuals gain sovereign-grade foresight. Both sides compound value for the other.</div></div>
+        </div>
+        <div class="n-privacy reveal reveal-d3">
+          <span class="n-privacy-icon">&#128274;</span>
+          <span class="n-privacy-text">All personal data stays private. Only anonymized, aggregate patterns feed the civilizational model. You own your cognitive profile &mdash; always.</span>
+        </div>
+      </div>
+      <div class="network-visual"><canvas id="netCanvas"></canvas></div>
+    </div>
+  </div>
+</section>
+<section class="section cta" id="cta">
+  <div class="section-inner">
+    <h2 class="cta-h2 reveal">The future isn&rsquo;t<br>predicted. It&rsquo;s <em>navigated.</em></h2>
+    <p class="cta-desc reveal reveal-d1">Be among the first to access civilizational forecasting for yourself, your organization, or your nation.</p>
+    <div class="cta-form reveal reveal-d2"><input type="email" class="cta-input" placeholder="you@example.com"><button class="btn btn-accent">Join &rarr;</button></div>
+    <p class="cta-note reveal reveal-d3">Join researchers, parents, and policymakers navigating the Delegation Crisis.</p>
+  </div>
+</section>
+<footer class="footer">
+  <div class="footer-inner">
+    <div><div class="nav-brand" style="margin-bottom:4px"><span class="nav-dot"></span> SyntroScope</div><p class="footer-brand-text">Consciousness-aware civilizational modeling. From individual decisions to sovereign strategy. Built for the futures our children will inhabit.</p></div>
+    <div><div class="footer-col-title">Platform</div><div class="footer-links-list"><a href="#platform">ThinQual</a><a href="#platform">SyntroScope Oracle</a><a href="#platform">16807 Companion</a><a href="#tiers">Access Tiers</a></div></div>
+    <div><div class="footer-col-title">Research</div><div class="footer-links-list"><a href="SyntroScope_Whitepaper_v1_1.pdf">Whitepaper v1.1 <span class="ftag">PDF</span></a><a href="#">SAI Specification <span class="ftag">soon</span></a><a href="#">Open Core <span class="ftag">GitHub</span></a><a href="#">Partners</a></div></div>
+    <div><div class="footer-col-title">Connect</div><div class="footer-links-list"><a href="#">Contact</a><a href="https://github.com/StevenAlber/syntroscope">GitHub</a><a href="#">Advisors</a><a href="#">Press</a></div></div>
+  </div>
+  <div class="footer-bottom"><span>&copy; 2026 SyntroScope &mdash; KRYONIS Sovereign Systems. Hong Kong.</span><div class="footer-bottom-links"><a href="#">Privacy</a><a href="#">Terms</a><a href="https://kryonis.global">kryonis.global</a></div></div>
+</footer>
+<script>
+window.addEventListener('scroll',function(){document.getElementById('nav').classList.toggle('scrolled',scrollY>60)});
+function closeMobile(){document.getElementById('burger').classList.remove('open');document.getElementById('mobileMenu').classList.remove('open')}
+var obs=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting)e.target.classList.add('vis')})},{threshold:0.08,rootMargin:'0px 0px -30px 0px'});
+document.querySelectorAll('.reveal').forEach(function(el){obs.observe(el)});
+document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();closeMobile();var t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth'})})});
+var nc=document.getElementById('netCanvas');
+if(nc){var x=nc.getContext('2d'),w,h,N=[];function R(){var r=nc.parentElement.getBoundingClientRect();w=nc.width=r.width;h=nc.height=r.height}R();window.addEventListener('resize',R);function P(){this.x=Math.random()*w;this.y=Math.random()*h;this.vx=(Math.random()-.5)*.6;this.vy=(Math.random()-.5)*.6;this.r=Math.random()*2.5+1;this.t=Math.random()}P.prototype.update=function(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>w)this.vx*=-1;if(this.y<0||this.y>h)this.vy*=-1};P.prototype.draw=function(){x.beginPath();x.arc(this.x,this.y,this.r,0,Math.PI*2);var c=this.t<.6?'0,212,170':this.t<.85?'245,200,130':'232,236,240';x.fillStyle='rgba('+c+','+(.4+this.r*.1)+')';x.fill()};for(var i=0;i<80;i++)N.push(new P);(function A(){x.clearRect(0,0,w,h);N.forEach(function(n){n.update();n.draw()});for(var i=0;i<N.length;i++)for(var j=i+1;j<N.length;j++){var dx=N[i].x-N[j].x,dy=N[i].y-N[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<100){x.beginPath();x.moveTo(N[i].x,N[i].y);x.lineTo(N[j].x,N[j].y);x.strokeStyle='rgba(0,212,170,'+(.12*(1-d/100))+')';x.lineWidth=.5;x.stroke()}}requestAnimationFrame(A)})()}
+</script>
+</body>
+</html>
